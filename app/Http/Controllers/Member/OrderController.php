@@ -1271,13 +1271,19 @@ class OrderController extends Controller
         $shipment_histories = [];
 
         foreach ($orders as $order) {
+            // Lewati tracking API jika pesanan sudah selesai agar tidak error karena resi lama kedaluwarsa
+            if ($order->arrived_date || $order->acceptbyCustomer_status === 'sudah') {
+                continue;
+            }
+
             $courier = '';
             $waybill = $order->waybill;
 
             if ($waybill) {
-                if (stripos($order->shipment_service, 'Lion') !== false) {
+                $shipmentService = $order->shipment_service ?? '';
+                if (stripos($shipmentService, 'Lion') !== false) {
                     $courier = 'lion';
-                } elseif (stripos($order->shipment_service, 'J&T') !== false) {
+                } elseif (stripos($shipmentService, 'J&T') !== false || stripos($shipmentService, 'JNT') !== false) {
                     $courier = 'jnt';
                 }
 
@@ -1289,7 +1295,7 @@ class OrderController extends Controller
                         'courier' => $courier,
                     ]);
 
-                    $responseWaybills = Http::withHeaders([
+                    $responseWaybills = Http::timeout(5)->withHeaders([
                         'key' => config('rajaongkir.api_key'),
                     ])->post('https://rajaongkir.komerce.id/api/v1/track/waybill?' . $queryParams);
 
@@ -1337,14 +1343,10 @@ class OrderController extends Controller
                             ]);
                         }
                     } else {
-                        return redirect()->back()->withErrors([
-                            'waybillNotValid_error' => 'Nomor resi tidak valid atau informasi pengiriman tidak ditemukan!'
-                        ]);
+                        continue;
                     }
                 } catch (\Exception $e) {
-                    return redirect()->back()->withErrors([
-                        'waybillNotValid_error' => 'Nomor resi tidak valid atau informasi pengiriman tidak ditemukan!'
-                    ]);
+                    continue;
                 }
             }
         }

@@ -256,6 +256,12 @@
                                     </div>
                                 </div>
                             </div>
+                        @elseif ($order->arrived_date || $order->acceptbyCustomer_status == 'sudah')
+                            <hr class="h-px border-0 bg-gray-300">
+                            <div class="p-7 space-y-1">
+                                <h3 class="text-sm lg:text-base text-center font-medium text-gray-400">Pengiriman telah
+                                    selesai.</h3>
+                            </div>
                         @else
                             <hr class="h-px border-0 bg-gray-300">
                             <div class="p-7 space-y-1">

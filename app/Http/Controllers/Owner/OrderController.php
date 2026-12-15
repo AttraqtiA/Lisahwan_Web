@@ -199,13 +199,18 @@ class OrderController extends Controller
         $carts = $cart_user ? $cart_user->cart_detail : null;
 
         foreach ($orders as $order) {
+            if ($order->arrived_date || $order->acceptbyCustomer_status === 'sudah') {
+                continue;
+            }
+
             $waybill = $order->waybill;
 
             if ($waybill) {
                 $courier = '';
-                if (stripos($order->shipment_service, 'Lion') !== false) {
+                $shipmentService = $order->shipment_service ?? '';
+                if (stripos($shipmentService, 'Lion') !== false) {
                     $courier = 'lion';
-                } elseif (stripos($order->shipment_service, 'J&T') !== false) {
+                } elseif (stripos($shipmentService, 'J&T') !== false || stripos($shipmentService, 'JNT') !== false) {
                     $courier = 'jnt';
                 }
 
@@ -217,7 +222,7 @@ class OrderController extends Controller
                         'courier' => $courier
                     ]);
 
-                    $responseWaybills = Http::withHeaders([
+                    $responseWaybills = Http::timeout(5)->withHeaders([
                         'key' => config('rajaongkir.api_key'),
                     ])->post('https://rajaongkir.komerce.id/api/v1/track/waybill?' . $queryParams);
 
@@ -257,14 +262,10 @@ class OrderController extends Controller
                             ]);
                         }
                     } else {
-                        return redirect()->back()->withErrors([
-                            'waybillNotValid_error' => 'Nomor resi tidak valid atau informasi pengiriman tidak ditemukan!'
-                        ]);
+                        continue;
                     }
                 } catch (\Exception $e) {
-                    return redirect()->back()->withErrors([
-                        'waybillNotValid_error' => 'Nomor resi tidak valid atau informasi pengiriman tidak ditemukan!'
-                    ]);
+                    continue;
                 }
             }
         }
@@ -822,13 +823,18 @@ class OrderController extends Controller
         $carts = $cart_user ? $cart_user->cart_detail : null;
 
         foreach ($orders as $order) {
+            if ($order->arrived_date || $order->acceptbyCustomer_status === 'sudah') {
+                continue;
+            }
+
             $waybill = $order->waybill;
 
             if ($waybill) {
                 $courier = '';
-                if (stripos($order->shipment_service, 'Lion') !== false) {
+                $shipmentService = $order->shipment_service ?? '';
+                if (stripos($shipmentService, 'Lion') !== false) {
                     $courier = 'lion';
-                } elseif (stripos($order->shipment_service, 'J&T') !== false) {
+                } elseif (stripos($shipmentService, 'J&T') !== false || stripos($shipmentService, 'JNT') !== false) {
                     $courier = 'jnt';
                 }
 
@@ -840,7 +846,7 @@ class OrderController extends Controller
                         'courier' => $courier
                     ]);
 
-                    $responseWaybills = Http::withHeaders([
+                    $responseWaybills = Http::timeout(5)->withHeaders([
                         'key' => config('rajaongkir.api_key'),
                     ])->post('https://rajaongkir.komerce.id/api/v1/track/waybill?' . $queryParams);
 
@@ -883,14 +889,10 @@ class OrderController extends Controller
                             ]);
                         }
                     } else {
-                        return redirect()->back()->withErrors([
-                            'waybillNotValid_error' => 'Nomor resi tidak valid atau informasi pengiriman tidak ditemukan!'
-                        ]);
+                        continue;
                     }
                 } catch (\Exception $e) {
-                    return redirect()->back()->withErrors([
-                        'waybillNotValid_error' => 'Nomor resi tidak valid atau informasi pengiriman tidak ditemukan!'
-                    ]);
+                    continue;
                 }
             }
         }
@@ -972,9 +974,10 @@ class OrderController extends Controller
         ]);
 
         $courier = '';
-        if (stripos($order->shipment_service, 'Lion') !== false) {
+        $shipmentService = $order->shipment_service ?? '';
+        if (stripos($shipmentService, 'Lion') !== false) {
             $courier = 'lion';
-        } elseif (stripos($order->shipment_service, 'J&T') !== false) {
+        } elseif (stripos($shipmentService, 'J&T') !== false || stripos($shipmentService, 'JNT') !== false) {
             $courier = 'jnt';
         }
 
@@ -1064,9 +1067,10 @@ class OrderController extends Controller
         ]);
 
         $courier = '';
-        if (stripos($order->shipment_service, 'Lion') !== false) {
+        $shipmentService = $order->shipment_service ?? '';
+        if (stripos($shipmentService, 'Lion') !== false) {
             $courier = 'lion';
-        } elseif (stripos($order->shipment_service, 'J&T') !== false) {
+        } elseif (stripos($shipmentService, 'J&T') !== false || stripos($shipmentService, 'JNT') !== false) {
             $courier = 'jnt';
         }
 
