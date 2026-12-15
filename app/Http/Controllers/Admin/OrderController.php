@@ -989,7 +989,7 @@ class OrderController extends Controller
                 'courier' => $courier
             ]);
 
-            $responseWaybills = Http::withHeaders([
+            $responseWaybills = Http::timeout(5)->withHeaders([
                 'key' => config('rajaongkir.api_key'),
             ])->post('https://rajaongkir.komerce.id/api/v1/track/waybill?' . $queryParams);
 
@@ -1024,12 +1024,12 @@ class OrderController extends Controller
             } else {
                 return redirect()->back()->withErrors([
                     'waybillNotValid_error' => 'Nomor resi tidak valid atau informasi pengiriman tidak ditemukan!'
-                ]);
+                ])->withInput();
             }
         } catch (\Exception $e) {
             return redirect()->back()->withErrors([
                 'waybillNotValid_error' => 'Nomor resi tidak valid atau informasi pengiriman tidak ditemukan!'
-            ]);
+            ])->withInput();
         }
     }
 
@@ -1079,7 +1079,7 @@ class OrderController extends Controller
                 'courier' => $courier
             ]);
 
-            $responseWaybills = Http::withHeaders([
+            $responseWaybills = Http::timeout(5)->withHeaders([
                 'key' => config('rajaongkir.api_key'),
             ])->post('https://rajaongkir.komerce.id/api/v1/track/waybill?' . $queryParams);
 
@@ -1126,12 +1126,12 @@ class OrderController extends Controller
             } else {
                 return redirect()->back()->withErrors([
                     'waybillNotValid_error' => 'Nomor resi tidak valid atau informasi pengiriman tidak ditemukan!'
-                ]);
+                ])->withInput();
             }
         } catch (\Exception $e) {
             return redirect()->back()->withErrors([
                 'waybillNotValid_error' => 'Nomor resi tidak valid atau informasi pengiriman tidak ditemukan!'
-            ]);
+            ])->withInput();
         }
     }
 
